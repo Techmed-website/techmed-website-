@@ -42,6 +42,8 @@ export interface TimetableSlot {
     time: string;
     subjects: string;
     notes?: string;
+    /** Not a live class (e.g. the self-paced Sunday CBT drill): never offered as a class to start or check into. */
+    selfPaced?: boolean;
   };
 }
 
@@ -140,13 +142,15 @@ export const CLASSROOM_LINKS: ClassroomLink[] = [
   },
 ];
 
+// Official timetable from 30 November 2026 (Lagos time). Mathematics moved from Monday to Sunday 7 PM.
+// Keep in sync with supabase/functions/notify-push/index.ts (class reminders).
 export const TIMETABLE_SCHEDULE: TimetableSlot[] = [
   {
     day: 'Monday',
     sessionA: {
       time: '7:00 PM – 9:00 PM',
-      subjects: 'Biology / Mathematics',
-      notes: 'Parallel streams run concurrently; candidates attend their registered subject (Biology or Mathematics).',
+      subjects: 'Biology',
+      notes: 'Mathematics now holds on Sunday at 7 PM.',
     },
     breakTime: {
       time: '9:00 PM – 9:10 PM',
@@ -192,7 +196,7 @@ export const TIMETABLE_SCHEDULE: TimetableSlot[] = [
     day: 'Thursday',
     sessionA: {
       time: '7:00 PM – 9:00 PM',
-      subjects: 'English Language',
+      subjects: 'Physics',
     },
     breakTime: {
       time: '9:00 PM – 9:10 PM',
@@ -200,7 +204,7 @@ export const TIMETABLE_SCHEDULE: TimetableSlot[] = [
     },
     sessionB: {
       time: '9:10 PM – 11:10 PM',
-      subjects: 'Physics',
+      subjects: 'English Language',
     },
   },
   {
@@ -223,7 +227,7 @@ export const TIMETABLE_SCHEDULE: TimetableSlot[] = [
     day: 'Saturday',
     sessionA: {
       time: '7:00 PM – 9:00 PM',
-      subjects: 'English Language',
+      subjects: 'Physics',
     },
     breakTime: {
       time: '9:00 PM – 9:10 PM',
@@ -231,7 +235,25 @@ export const TIMETABLE_SCHEDULE: TimetableSlot[] = [
     },
     sessionB: {
       time: '9:10 PM – 11:10 PM',
-      subjects: 'Physics',
+      subjects: 'English Language',
+    },
+  },
+  {
+    day: 'Sunday',
+    sessionA: {
+      time: '7:00 PM – 9:00 PM',
+      subjects: 'Mathematics',
+      notes: 'Mathematics class (moved from Monday evening).',
+    },
+    breakTime: {
+      time: '9:00 PM – 9:10 PM',
+      label: '10-Minute Break',
+    },
+    sessionB: {
+      time: 'Any time',
+      subjects: 'Weekly CBT drill on KAIRO',
+      notes: 'Self-paced. The fourth Sunday of each month is the full JAMB-standard mock.',
+      selfPaced: true,
     },
   },
 ];

@@ -19,12 +19,13 @@ const HOUR = 3_600_000, MIN = 60_000, DAY = 86_400_000;
 
 // Weekly timetable (Lagos time). Keep in sync with web/src/lib/dashboard-data.ts.
 const TIMETABLE: Record<number, Array<{ at: string; subject: string }>> = {
-  1: [{ at: "19:00", subject: "Biology / Mathematics" }, { at: "21:10", subject: "Chemistry" }],
+  0: [{ at: "19:00", subject: "Mathematics" }],
+  1: [{ at: "19:00", subject: "Biology" }, { at: "21:10", subject: "Chemistry" }],
   2: [{ at: "19:00", subject: "English Language" }, { at: "21:10", subject: "Physics" }],
   3: [{ at: "19:00", subject: "Mathematics / Biology" }, { at: "21:10", subject: "Chemistry" }],
-  4: [{ at: "19:00", subject: "English Language" }, { at: "21:10", subject: "Physics" }],
+  4: [{ at: "19:00", subject: "Physics" }, { at: "21:10", subject: "English Language" }],
   5: [{ at: "19:00", subject: "Chemistry" }, { at: "21:10", subject: "Biology / Mathematics" }],
-  6: [{ at: "19:00", subject: "English Language" }, { at: "21:10", subject: "Physics" }],
+  6: [{ at: "19:00", subject: "Physics" }, { at: "21:10", subject: "English Language" }],
 };
 
 // OneSignal templates (created in the dashboard) used for personal messages.
@@ -130,7 +131,7 @@ async function classAlerts(id: string, start: number, subject: string, audience:
 async function tick() {
   const now = Date.now();
   const today = lagosDate(now);
-  // 1) Timetable classes (from the first class day, Monday–Saturday)
+  // 1) Timetable classes (from the first class day; Monday–Saturday plus Sunday Mathematics)
   if (today >= CLASSES_START) {
     for (const s of TIMETABLE[lagos(now).getUTCDay()] || []) {
       await classAlerts(`tt:${today}:${s.at}`, atLagos(today, s.at), s.subject, "paid", now);
