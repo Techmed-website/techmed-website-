@@ -217,7 +217,7 @@
         <div class="att-subj"><b>${esc(subject)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>${status}</li>`);
     };
 
-    if (plan) { slotRow('A', plan.sessionA); slotRow('B', plan.sessionB); }
+    if (plan) { slotRow('A', plan.sessionA); if (!plan.sessionB.selfPaced || today.some((s) => s.slot === 'B')) slotRow('B', plan.sessionB); }
     else {
       for (const slot of ['A', 'B'] as const) if (today.some((s) => s.slot === slot)) slotRow(slot);
     }
@@ -227,7 +227,7 @@
       rows.push(`<li class="att-slot${s.open && !s.status ? ' is-live' : ''}"><div class="att-time"><b>${tm(s.started_at).replace(' ', '&nbsp;')}</b><small>Extra</small></div>
         <div class="att-subj"><b>${esc(s.subject)}</b><small>Extra class</small></div>${st}</li>`);
     }
-    $('attToday').innerHTML = rows.join('') || `<li class="att-empty">No live classes today${dayName === 'Sunday' ? ' — Sunday is CBT drill day on KAIRO' : ''}. Classes run Monday to Saturday from 7 PM.</li>`;
+    $('attToday').innerHTML = rows.join('') || `<li class="att-empty">No live classes today. Classes run Monday to Saturday from 7 PM, plus Mathematics on Sunday at 7 PM.</li>`;
   }
 
   // The open class you have not checked into yet (the latest one, if two run in parallel you can use either code).

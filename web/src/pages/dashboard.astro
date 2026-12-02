@@ -148,7 +148,7 @@ const description = 'Official TECHMED UTME 2027 Paid Student Dashboard: enrolled
             <div class="overview-item">
               <span class="overview-label">Daily Teaching</span>
               <span class="overview-val">4 Hours Daily (Mon–Sat)</span>
-              <span class="overview-sub">Session A (7–9 PM) · Session B (9:10–11:10 PM)</span>
+              <span class="overview-sub">Session A (7–9 PM) · Session B (9:10–11:10 PM) · Sunday Mathematics 7–9 PM</span>
             </div>
             <div class="overview-item">
               <span class="overview-label">Sunday Assessments</span>
@@ -330,7 +330,7 @@ const description = 'Official TECHMED UTME 2027 Paid Student Dashboard: enrolled
               <h2 class="card-title">Weekly Lecture &amp; Break Schedule</h2>
             </div>
             <div class="timetable-period">
-              <span>Monday to Saturday</span>
+              <span>Monday to Saturday · Sunday Maths</span>
               <span class="period-dot">·</span>
               <span class="highlight-time">7:00 PM – 11:10 PM</span>
             </div>
@@ -370,7 +370,7 @@ const description = 'Official TECHMED UTME 2027 Paid Student Dashboard: enrolled
                       {slot.sessionA.notes && <div class="slot-note">{slot.sessionA.notes}</div>}
                     </td>
                     <td class="td-break">
-                      <div class="break-tag">10 Min Break</div>
+                      <div class="break-tag">{slot.sessionB.selfPaced ? '—' : '10 Min Break'}</div>
                     </td>
                     <td class="td-session">
                       <div class="slot-subject">{slot.sessionB.subjects}</div>
@@ -391,7 +391,7 @@ const description = 'Official TECHMED UTME 2027 Paid Student Dashboard: enrolled
                     <span class="day-name">{slot.day}</span>
                     <span class="today-indicator-tag">TODAY</span>
                   </div>
-                  <span class="day-time">7:00 PM – 11:10 PM</span>
+                  <span class="day-time">{slot.sessionB.selfPaced ? '7:00 PM – 9:00 PM' : '7:00 PM – 11:10 PM'}</span>
                 </div>
                 <div class="day-card-body">
                   <div class="day-session-box">
@@ -400,10 +400,10 @@ const description = 'Official TECHMED UTME 2027 Paid Student Dashboard: enrolled
                     {slot.sessionA.notes && <p class="session-note-text">{slot.sessionA.notes}</p>}
                   </div>
                   <div class="day-break-divider">
-                    <span class="break-tag-mini">10-Min Break · 9:00 – 9:10 PM</span>
+                    <span class="break-tag-mini">{slot.sessionB.selfPaced ? 'After class' : '10-Min Break · 9:00 – 9:10 PM'}</span>
                   </div>
                   <div class="day-session-box">
-                    <span class="session-badge">Session B · 9:10 – 11:10 PM</span>
+                    <span class="session-badge">{slot.sessionB.selfPaced ? 'Self-paced on KAIRO' : 'Session B · 9:10 – 11:10 PM'}</span>
                     <strong class="session-subject-title">{slot.sessionB.subjects}</strong>
                     {slot.sessionB.notes && <p class="session-note-text">{slot.sessionB.notes}</p>}
                   </div>
@@ -430,7 +430,7 @@ const description = 'Official TECHMED UTME 2027 Paid Student Dashboard: enrolled
             <div class="callout-text">
               <h4>A 10-minute break separates the two daily sessions</h4>
               <p>
-                Biology and Mathematics classes run in parallel so students offering either subject can attend their respective stream.
+                Biology and Mathematics share the Wednesday Session A and Friday Session B slots so students offering either subject can attend their stream. Mathematics also has its own class on Sunday at 7 PM (moved from Monday).
               </p>
             </div>
           </div>
@@ -1218,15 +1218,12 @@ const description = 'Official TECHMED UTME 2027 Paid Student Dashboard: enrolled
       todayDayName.textContent = `Today is ${currentDay} · Live Schedule`;
     }
 
-    if (currentDay === 'Sunday') {
-      if (todaySessionASubject) todaySessionASubject.textContent = 'Weekly Sunday CBT Speed Drill / JAMB Mock (180 Qs · 2 Hours)';
-      if (todaySessionBSubject) todaySessionBSubject.textContent = 'Review Solutions & Speed Analytics on Kairo CBT';
-    } else {
-      const todaySlot = TIMETABLE_SCHEDULE.find(s => s.day.toLowerCase() === currentDay.toLowerCase());
-      if (todaySlot) {
-        if (todaySessionASubject) todaySessionASubject.textContent = todaySlot.sessionA.subjects;
-        if (todaySessionBSubject) todaySessionBSubject.textContent = todaySlot.sessionB.subjects;
-      }
+    // Every day, Sunday included (Mathematics at 7 PM), comes from TIMETABLE_SCHEDULE.
+    const todaySlot = TIMETABLE_SCHEDULE.find(s => s.day.toLowerCase() === currentDay.toLowerCase());
+    if (todaySlot) {
+      if (todaySessionASubject) todaySessionASubject.textContent = todaySlot.sessionA.subjects;
+      if (todaySessionBSubject) todaySessionBSubject.textContent = todaySlot.sessionB.selfPaced
+        ? `${todaySlot.sessionB.subjects} (self-paced)` : todaySlot.sessionB.subjects;
     }
 
     // Highlight today in mobile day cards
