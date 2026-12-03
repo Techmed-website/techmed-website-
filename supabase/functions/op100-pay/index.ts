@@ -52,9 +52,21 @@ Deno.serve(async (req) => {
   const [{ data: enrolment }, { data: rules }, { data: cfg }] = await Promise.all([
     cbt.from("op100_enrolments").select("status, subjects").eq("user_id", user.id).maybeSingle(),
     cbt.from("op100_rule_acceptances").select("version").eq("user_id", user.id).order("accepted_at", { ascending: false }).limit(1),
-    cbt.from("op100_config").select("rules_version, end_date").maybeSingle(),
+    cbt.from("op100_config").select("rules_version, start_date, end_date, late_join_hour").maybeSingle(),
   ]);
   if (!rules?.length) return json({ success: false, code: "rules", message: "Read and tick every rule first." }, 400);
+
+  // ── Dates (Lagos is UTC+1 all year). Same rule as cbt._op100_first_day(): from late_join_hour the race starts tomorrow. ──
+  if (cfg?.end_date) {
+    const lagos = new Date(Date.now() + 60 * 60 * 1000);
+    const today = lagos.toISOString().slice(0, 10);
+    const addDay = (d: string) => new Date(Date.parse(d + "T00:00:00Z") + 86400000).toISOString().slice(0, 10);
+    let firstDay = lagos.getUTCHours() >= (cfg.late_join_hour ?? 22) ? addDay(today) : today;
+    if (cfg.start_date && firstDay < cfg.start_date) firstDay = cfg.start_date;
+    if (today > cfg.end_date || (kind !== "upgrade" && firstDay > cfg.end_date)) {
+      return json({ success: false, code: "ended", message: "Operation 100 has ended." }, 400);
+    }
+  }
 
   // Current subject codes, for upgrades and re-entry.
   let current: string[] = [];
@@ -84,13 +96,13 @@ Deno.serve(async (req) => {
   const nowIso = new Date().toISOString();
   const { data: plans } = await admin.from("entitlements")
     .select("resource_id, user_id, customer_email, expires_at")
-    .like("resource_id", "cohort-%").eq("is_active", true).is("revoked_at", null)
+    .or("resource_id.like.cohort-%,resource_id.eq.ultimate").eq("is_active", true).is("revoked_at", null)
     .or(`user_id.eq.${user.id},customer_email.eq.${email}`);
   const active = (plans ?? []).filter((p: { expires_at: string | null }) => !p.expires_at || p.expires_at > nowIso);
-  if (active.some((p: { resource_id: string }) => p.resource_id === "cohort-ultimate")) {
+  if (active.some((p: { resource_id: string }) => p.resource_id === "cohort-ultimate" || p.resource_id === "ultimate")) {
     return json({ success: true, free: true, message: "Ultimate students join Operation 100 free." });
   }
-  const priceType = active.length > 0 ? "member" : "public";
+  const priceType = active.some((p: { resource_id: string }) => p.resource_id.startsWith("cohort-")) ? "member" : "public";
   const { data: amount, error: priceErr } = await cbt.rpc("op100_price",
     { p_kind: kind, p_price_type: priceType, p_subjects: count, p_current: currentCount });
   if (priceErr || !amount || amount <= 0) {
