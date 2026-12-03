@@ -5,7 +5,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 // Joining, paying and the daily sets all happen on KAIRO (same TECHMED login).
 const JOIN = 'https://kairo.techmedng.com/op100';
 const TIERS = [
-  { name: 'Diamond', n: 4, split: '25 per subject', member: 3000, public: 5000, note: 'Best value: the full 10,000, the full UTME mock, the top leaderboard' },
+  { name: 'Diamond', n: 4, split: '25 per subject', member: 3000, public: 5000, note: 'Best value: all four UTME subjects and the full 180-question UTME mock' },
   { name: 'Gold', n: 3, split: '34 + 33 + 33', member: 2500, public: 4500 },
   { name: 'Silver', n: 2, split: '50 per subject', member: 2000, public: 3000 },
   { name: 'Bronze', n: 1, split: '100 in one subject', member: 1000, public: 1500 },
@@ -17,23 +17,23 @@ const RULES = [
   ['Catch up by Sunday night', 'Missed sets stay open until Sunday 11:59 pm of that week. With missed days, Sunday can mean 200 to 300 questions.'],
   ['Removal is automatic, without warning', 'Break the rules and KAIRO removes you from the race. Nobody sends a warning first.'],
   ['Honest attempts', 'Sets finished unusually fast are flagged for the founder to review. A pattern of rushed sets can be voided.'],
-  ['Three excuses at most', 'Illness, a school exam or a family emergency? Send an excuse on the day or the day after. The founder approves it. A 4th request withdraws you.'],
-  ['If KAIRO goes down', 'Everyone is excused for that day. Your own power or data problems use your 2 weekly misses.'],
-  ['Joining late', 'Registration stays open until UTME day. You start on the current day; joining after 10:00 pm starts your race the next day. Earlier days do not count.'],
+  ['Three excuses at most', 'Illness, a school exam or a family emergency? Send an excuse on the day or the day after. The founder approves it. If the rules removed you for that day, an approved excuse puts you back in. A 4th request withdraws you.'],
+  ['If KAIRO goes down', 'Everyone is excused for that day and nobody has to make it up. Your own power or data problems use your 2 weekly misses.'],
+  ['Joining late', 'Registration stays open until 10:00 pm on Day 100 (Sunday 14 March 2027). You start on the current day; joining after 10:00 pm starts your race the next day. Earlier days do not count.'],
   ['What removal means', 'Your daily sets stop and you leave the leaderboard, the Operation 100 groups, finisher recognition and prizes. Your past results stay.'],
-  ['Re-entry and refunds', 'Come back any time for ₦1,000 per subject, starting from the current day. No refunds.'],
+  ['Re-entry and refunds', 'If you are removed, you can come back for ₦1,000 per subject, starting from the current day. No refunds.'],
   ['TECHMED classes are separate', 'Leaving Operation 100 never affects your TECHMED class access.'],
 ];
 const FAQ = [
-  { q: 'What is Operation 100?', a: 'A 100-day JAMB past-question race on KAIRO for UTME 2027 candidates. Every day you answer 100 questions, see your weak topics and the explanation for every question, and climb your tier leaderboard. It runs from Saturday 5 December 2026 to Sunday 14 March 2027, the day before the UTME starts.' },
+  { q: 'What is Operation 100?', a: 'A 100-day JAMB past-question challenge on KAIRO for UTME 2027 candidates. It is not a class: nobody teaches you here. Every day you answer 100 questions, see your weak topics and the explanation for every question, and climb your tier leaderboard. It runs from Saturday 5 December 2026 to Sunday 14 March 2027, the day before the UTME starts.' },
   { q: 'Will I be overloaded with questions?', a: 'No. Everyone gets exactly 100 questions a day, whether you take 1 subject or all 4. Four subjects means 25 per subject.' },
-  { q: 'How much does it cost?', a: 'All four subjects (Diamond) cost ₦5,000, or ₦3,000 for TECHMED class students. Three subjects ₦4,500 (₦2,500), two ₦3,000 (₦2,000), one ₦1,500 (₦1,000). TECHMED Ultimate students join free.' },
+  { q: 'How much does it cost?', a: 'All four subjects (Diamond) cost ₦5,000, or ₦3,000 for TECHMED paid class students. Three subjects ₦4,500 (₦2,500), two ₦3,000 (₦2,000), one ₦1,500 (₦1,000). TECHMED Ultimate students join free.' },
   { q: 'Which subjects are available?', a: 'Use of English, Mathematics, Physics, Chemistry and Biology.' },
   { q: 'Where are the questions from?', a: 'JAMB past questions, set in your TECHMED class topic order, then mixed exam-mode sets from Day 71. If you ever run out of new questions in a subject, KAIRO brings back the ones you got wrong as Review questions.' },
   { q: 'Are there mock exams?', a: 'Yes. A full UTME-format mock on 12 December, 9 January, 13 February, 6 March and 13 March replaces that day\'s set.' },
   { q: 'What happens if I miss a day?', a: 'You can miss up to 2 days a week, but you must catch up those sets by Sunday 11:59 pm. A 3rd miss in a week, or an unfinished set on Sunday night, removes you automatically. You can re-enter for ₦1,000 per subject.' },
-  { q: 'Can I join after it starts?', a: 'Yes. Registration stays open until UTME day. You start from the current day.' },
-  { q: 'Can I add a subject later?', a: 'Yes, from inside Operation 100 on KAIRO, for ₦1,000 per subject (₦1,500 if you are not a TECHMED class student). You move up a tier from the next day.' },
+  { q: 'Can I join after it starts?', a: 'Yes. Registration stays open until 10:00 pm on Day 100 (Sunday 14 March 2027). You start from the current day; earlier days do not count.' },
+  { q: 'Can I add a subject later?', a: 'Yes, from inside Operation 100 on KAIRO, for ₦1,000 per subject (₦1,500 if you are not a TECHMED paid class student). You move up a tier from the next day.' },
 ];
 const ld = [
   { '@context': 'https://schema.org', '@type': 'FAQPage',
@@ -48,22 +48,22 @@ const ld = [
 ---
 
 <BaseLayout
-  title="Operation 100: 10,000 JAMB Past Questions in 100 Days | UTME 2027 | TECHMED"
-  description="Operation 100 is a 100-day JAMB CBT race for UTME 2027: 100 past questions a day, weak-topic reports after every set, tier leaderboards and full UTME mocks. From ₦1,000. Starts 5 December 2026."
+  title="Operation 100: 100 JAMB Questions a Day for 100 Days | UTME 2027 | TECHMED"
+  description="Operation 100 is a 100-day JAMB CBT race for UTME 2027: 100 past questions a day, weak-topic reports after every set, tier leaderboards and full UTME mocks. From ₦1,500 (₦1,000 for TECHMED paid class students). Starts 5 December 2026. Registration is open."
   jsonLd={ld}
 >
   <main class="o1">
     <header class="o1-hero">
       <p class="o1-kicker">TECHMED · UTME 2027</p>
       <h1>Operation 100</h1>
-      <p class="o1-line">10,000 JAMB past questions. 100 days.<br /><strong>Not everyone will make it to Day 100.</strong></p>
+      <p class="o1-line">100 JAMB questions a day. 100 days. Not a class.<br /><strong>Not everyone will make it to Day 100.</strong></p>
       <div class="o1-count" data-utme="2027-03-15T08:30:00+01:00" aria-live="off">
         <div><b data-d>—</b><span>days</span></div><div><b data-h>—</b><span>hrs</span></div>
         <div><b data-m>—</b><span>min</span></div><div><b data-s>—</b><span>sec</span></div>
       </div>
       <p class="o1-small">to the UTME (15–25 March 2027) · Day 1 is Saturday 5 December</p>
       <a class="o1-btn o1-btn-gold" href={JOIN}>Join Operation 100 on KAIRO</a>
-      <p class="o1-small">Sign in with your TECHMED account. Registration stays open until UTME day.</p>
+      <p class="o1-small">Registration is open. Sign in with your TECHMED account, choose your subjects and pay on KAIRO.</p>
     </header>
 
     <section class="o1-card">
@@ -79,18 +79,21 @@ const ld = [
 
     <section class="o1-card">
       <h2>Pick your tier</h2>
+      <p class="o1-small" style="margin-bottom:10px">Tap a tier to choose your subjects and pay on KAIRO. Everyone gets 100 questions a day, whatever the tier.</p>
       <div class="o1-tiers">
         {TIERS.map((t) => (
-          <div class={`o1-tier${t.n === 4 ? ' best' : ''}`}>
+          <a class="o1-tier" href={`${JOIN}?tier=${t.n}`} aria-label={`Join ${t.name}: ${t.n} subject${t.n > 1 ? 's' : ''}, ${naira(t.public)}`}>
+            {t.n === 4 && <span class="o1-badge">Best value</span>}
             <b>{t.name}</b>
             <span>{t.n} subject{t.n > 1 ? 's' : ''} · {t.split}</span>
             <span class="o1-price">{naira(t.public)}</span>
-            <span class="o1-small">{naira(t.member)} for TECHMED class students</span>
+            <span class="o1-small">{naira(t.member)} for TECHMED paid class students</span>
             {t.note && <span class="o1-note">{t.note}</span>}
-          </div>
+            <span class="o1-pick">Choose {t.name}</span>
+          </a>
         ))}
       </div>
-      <p class="o1-small"><b>TECHMED Ultimate students join free.</b> Class students get the lower price for as long as their plan is active. Add a subject later from inside KAIRO.</p>
+      <p class="o1-small"><b>TECHMED Ultimate students join free.</b> TECHMED paid class students (an active class plan) get the lower price automatically when they sign in. Add a subject later from inside KAIRO.</p>
     </section>
 
     <section class="o1-card">
@@ -103,7 +106,7 @@ const ld = [
 
     <section class="o1-card">
       <h2>The community</h2>
-      <p>Everyone in the race joins the Operation 100 WhatsApp community: one group per subject to share your scores and help each other, plus announcements with the daily spotlight. The link is on your welcome screen after you join.</p>
+      <p>Everyone in the race can join the Operation 100 WhatsApp community to share scores, help each other and get the daily spotlight. The link appears in Operation 100 on KAIRO after you join.</p>
     </section>
 
     <section class="o1-card">
@@ -156,9 +159,13 @@ const ld = [
   .o1-steps, .o1-rules { margin: 0; padding-left: 1.2em; display: grid; gap: 10px; line-height: 1.55; }
   .o1-rules li { display: grid; gap: 2px; }
   .o1-rules span { color: var(--text-light); }
-  .o1-tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 10px; }
-  .o1-tier { border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: grid; gap: 4px; }
-  .o1-tier.best { border: 2px solid #C9A227; background: rgba(201,162,39,.08); }
+  .o1-tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-bottom: 10px; }
+  .o1-tier { position: relative; border: 1px solid var(--border); border-radius: 14px; padding: 14px; display: grid; gap: 4px; align-content: start; color: inherit; text-decoration: none; cursor: pointer; transition: border-color .15s, transform .15s; -webkit-tap-highlight-color: transparent; }
+  .o1-tier:hover, .o1-tier:focus-visible { border-color: #C9A227; transform: translateY(-1px); }
+  .o1-tier:active { transform: scale(.99); }
+  .o1-badge { justify-self: start; background: #C9A227; color: #012748; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; }
+  .o1-pick { margin-top: 8px; padding: 0 18px; white-space: nowrap; display: inline-flex; justify-content: center; align-items: center; min-height: 44px; border-radius: 999px; background: #012748; color: #fff; font-weight: 700; }
+  .o1-tier:first-child .o1-pick { background: #C9A227; color: #012748; }
   .o1-tier b { font-size: 1.1rem; }
   .o1-price { font-size: 1.5rem; font-weight: 800; color: var(--text); }
   .o1-note { font-size: .82rem; color: #8a6a12; font-weight: 600; }
