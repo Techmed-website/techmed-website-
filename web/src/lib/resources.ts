@@ -461,7 +461,7 @@ export const FALLBACK_RESOURCES: Resource[] = [
     slug: 'operation-100',
     title: 'Operation 100 — 2027 Edition',
     description:
-      'A focused daily challenge for serious JAMB candidates — 100 carefully selected past questions every day across Physics, Chemistry, Biology, Mathematics and English, built to sharpen speed, accuracy and exam confidence.',
+      '10,000 JAMB past questions in 100 days on KAIRO: exactly 100 a day whether you take 1 subject or 4, weak-topic reports after every set, tier leaderboards and full UTME mocks. 5 Dec 2026 to 14 Mar 2027.',
     category: 'Opportunities',
     subject: 'General',
     type: 'Opportunity',
@@ -470,14 +470,15 @@ export const FALLBACK_RESOURCES: Resource[] = [
     currency: 'NGN',
     thumbnail: ICONS.flag,
     primaryImage: '/images/resources/operation-100.jpg',
-    tags: ['JAMB', 'Challenge', 'Waitlist', 'Ultimate Included'],
-    actionLabel: 'Join the Waitlist',
+    tags: ['JAMB', 'CBT', 'Daily Race', 'Ultimate Included'],
+    actionLabel: 'Join Operation 100',
+    externalUrl: '/operation-100',
     whatsappUrl: whatsapp('Hi TECHMED, I want to join the Operation 100 2027 waitlist. My name is ______ and I am preparing for JAMB. Please notify me when registration opens.'),
     deliveryFormat: 'Platform Tool',
-    isAvailableStandalone: false,
+    isAvailableStandalone: true,
     inclusions: {
       ultimate: true,
-      note: 'Included in Ultimate plan. Standalone registration opens closer to cohort launch.',
+      note: 'Free for Ultimate. ₦3,000 for all four subjects for TECHMED class students, ₦5,000 for everyone else.',
     },
     whatsIncluded: [
       '100 daily past questions across Physics, Chemistry, Biology, Mathematics and English',
