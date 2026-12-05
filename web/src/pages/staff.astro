@@ -79,6 +79,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
       <!-- STUDENTS ============================================================================= -->
       <section data-panel="students" class="st-panel" hidden>
+        <div class="st-health" id="stHealth" role="alert" hidden></div>
         <div class="st-tiles" id="stTiles"></div>
         <div class="st-card">
           <div class="st-card-head">
@@ -242,6 +243,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   .st-wrap .st-pill.alt { border-color: rgba(108, 135, 160, .6); }
   .st-wrap .st-pill.sch { border-color: rgba(120, 190, 150, .7); color: inherit; }
   .st-wrap .st-pill.warn { border-color: rgba(241, 153, 153, .8); }
+  .st-wrap .st-health { border: 1px solid rgba(178, 52, 52, .6); background: rgba(178, 52, 52, .12); border-radius: 12px; padding: 12px 14px; font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+  .st-wrap .st-upg { border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin: 14px 0; display: grid; gap: 4px; }
+  .st-wrap .st-upg h4 { margin: 0 0 2px; }
+  .st-wrap .st-upg .st-other-form select, .st-wrap .st-upg .st-other-form input:not([type='checkbox']) { width: 100%; box-sizing: border-box; font: inherit; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text); }
+  .st-wrap .st-upg .st-check { display: flex; flex-direction: row; align-items: center; gap: 8px; flex: 1 1 100%; font-weight: 600; }
+  .st-wrap .st-upg-acts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .st-wrap .st-upg-acts .st-btn { padding: 6px 10px; font-size: 13px; }
   .st-wrap .st-flags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
   .st-wrap .st-seg { display: inline-grid; grid-template-columns: repeat(4, auto); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
   .st-wrap .st-seg button { border: 0; border-left: 1px solid var(--border); background: transparent; color: var(--text); padding: 8px 11px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; min-height: 38px; }
@@ -361,6 +369,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   type Att = { held: number; attended: number; present: number; late: number; absent: number; excused: number; rate: number | null; recent: Recent[] };
   type Student = { student_key?: string; user_id: string | null; name: string | null; email: string | null; phone: string | null; plan: string | null; plan_level?: number;
     grant_type?: 'purchase' | 'scholarship' | string; has_scholarship?: boolean; has_purchase?: boolean; link_status?: 'linked' | 'email_match' | 'unlinked';
+    has_upgrade?: boolean; upgrade_pay_by?: string | null; upgrade_entitlement_id?: string | null;
     subscription_status?: 'active' | 'grace' | 'open_ended'; coverage_ends_at?: string | null; access_ends_at?: string | null; in_grace?: boolean;
     attendance: Att; questions_7d: number;
     test_avg_30d: number | null; last_practice: string | null; tests: { at: string; title: string; type: string; score: number; total: number }[]; last_review: { body: string; at: string } | null };
@@ -655,6 +664,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     { f: 'ultimate', label: 'Ultimate', test: (s) => s.plan_level === 3 },
     { f: 'scholarship', label: 'Scholarship', test: (s) => s.grant_type === 'scholarship' },
     { f: 'purchase', label: 'Purchase', test: (s) => s.grant_type === 'purchase' },
+    { f: 'upgraded', label: 'Upgraded', test: (s) => !!s.has_upgrade },
     { f: 'nolink', label: 'No account link', test: noLink },
     { f: 'nophone', label: 'No phone', test: noPhone },
     { f: 'behind', label: 'Falling behind', test: (s) => behind(s) },
@@ -666,7 +676,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     $('stStuFilters').innerHTML = FILTERS.map((x) => {
       const n = students.filter(x.test).length;
       // Hide the diagnostic filters when nobody matches, but never hide the one that is selected.
-      if (!n && ['nolink', 'nophone', 'behind'].includes(x.f) && stuFilter !== x.f) return '';
+      if (!n && ['upgraded', 'nolink', 'nophone', 'behind'].includes(x.f) && stuFilter !== x.f) return '';
       return `<button data-f="${x.f}" class="${stuFilter === x.f ? 'on' : ''}">${esc(x.label)} <b>${n}</b></button>`;
     }).join('');
   }
@@ -696,6 +706,17 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     ].filter(Boolean).join('<br>');
     drawFilters();
     drawStudents();
+    checkHealth();
+  }
+
+  // Safety net: the database recounts paid students independently. If it ever disagrees with the roster, say so loudly.
+  async function checkHealth() {
+    const box = $('stHealth');
+    const { data: h, error } = await db.rpc('staff_roster_health');
+    const x = h as { ok: boolean; roster: number; independent: number; checkin_unrecognised: number } | null;
+    if (error || !x || x.ok) { box.hidden = true; return; }
+    box.hidden = false;
+    box.textContent = `Roster check failed: the student list has ${x.roster} paid students but an independent recount finds ${x.independent}${x.checkin_unrecognised ? `, and ${x.checkin_unrecognised} listed student(s) would not be recognised at check-in` : ''}. Some students may be missing. Tell the developer before relying on this list.`;
   }
 
   function drawStudents() {
@@ -725,7 +746,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         noPhone(s) ? '<span class="st-pill alt">No phone</span>' : '',
       ].join('');
       return `<tr data-u="${esc(skey(s))}" tabindex="0">
-        <td><b>${esc(s.name || s.email || 'Student')}</b>${s.plan ? ` <span class="st-pill">${esc(s.plan)}</span>` : ''}${s.grant_type === 'scholarship' ? ' <span class="st-pill sch">Scholarship</span>' : ''}<br><small>${esc([s.name ? s.email : null, s.phone].filter(Boolean).join(' · '))}</small>${sub ? `<br><small class="${s.in_grace ? 'st-low' : 'st-muted'}">${esc(sub)}</small>` : ''}${flags ? `<div class="st-flags">${flags}</div>` : ''}</td>
+        <td><b>${esc(s.name || s.email || 'Student')}</b>${s.plan ? ` <span class="st-pill">${esc(s.plan)}</span>` : ''}${s.grant_type === 'scholarship' ? ' <span class="st-pill sch">Scholarship</span>' : ''}${s.has_upgrade ? ` <span class="st-pill alt">Upgraded${s.upgrade_pay_by ? ' · pay by ' + dY(s.upgrade_pay_by) : ' · no deadline'}</span>` : ''}<br><small>${esc([s.name ? s.email : null, s.phone].filter(Boolean).join(' · '))}</small>${sub ? `<br><small class="${s.in_grace ? 'st-low' : 'st-muted'}">${esc(sub)}</small>` : ''}${flags ? `<div class="st-flags">${flags}</div>` : ''}</td>
         <td data-l="Attendance">${a.held ? `<div class="st-attcell"><span class="${cls === 'low' ? 'st-low' : ''}">${a.rate ?? 0}% · ${a.attended}/${a.held}${a.late ? ` · ${a.late} late` : ''}</span><div class="st-mbar"><i class="${cls}" style="width:${a.rate ?? 0}%"></i></div></div>` : '<span class="st-muted">No classes yet</span>'}</td>
         <td data-l="Qs 7d">${s.questions_7d}</td>
         <td data-l="Tests 30d" class="${s.test_avg_30d != null && s.test_avg_30d < 50 ? 'st-low' : ''}">${s.test_avg_30d != null ? `${s.test_avg_30d}%` : '—'}</td>
@@ -755,6 +776,77 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   $('stStudents').addEventListener('click', openRow);
   $('stStudents').addEventListener('keydown', (e) => { if ((e as KeyboardEvent).key === 'Enter') openRow(e); });
 
+  // ---------------------------------------------------------------- founder: upgrade a student (admin only, enforced in the database)
+  type Upg = { id: string; plan: string; from_plan: string; pay_by: string | null; amount_ngn: number | null; note: string | null; status: 'active' | 'expired' | 'revoked' };
+  const PLAN_CHOICES = [{ v: 'core', l: 'Core', lvl: 1 }, { v: 'mastery', l: 'Mastery', lvl: 2 }, { v: 'ultimate', l: 'Ultimate', lvl: 3 }];
+  const lagosYmd = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: LAGOS });
+  const endOfDayLagos = (ymd: string) => `${ymd}T23:59:59+01:00`;
+  const naira = (n: number) => '₦' + n.toLocaleString('en-NG');
+
+  async function reopenStudent(key: string) {
+    await loadStudents();
+    const fresh = students.find((x) => skey(x) === key);
+    if (fresh) openStudent(fresh); else ($('stDlg') as HTMLDialogElement).close();
+  }
+
+  async function renderUpgrade(s: Student) {
+    const box = document.getElementById('stUpgrade'); if (!box) return;
+    const key = skey(s);
+    const { data: list, error } = await db.rpc('admin_list_upgrades', { p_email: s.email });
+    if (error) { box.innerHTML = `<p class="st-muted small">${esc(error.message)}</p>`; return; }
+    const ups = (list ?? []) as Upg[];
+    const higher = PLAN_CHOICES.filter((p) => p.lvl > (s.plan_level ?? 0));
+    const tomorrow = new Date(Date.now() + 86_400_000).toLocaleDateString('en-CA', { timeZone: LAGOS });
+    const chipFor = (u: Upg) => u.status === 'active' ? '<span class="st-pill sch">Active</span>' : u.status === 'expired' ? '<span class="st-pill warn">Deadline passed</span>' : '<span class="st-pill alt">Revoked</span>';
+    box.innerHTML = `
+      <h4>Upgrade plan <span class="st-muted small">(founder only)</span></h4>
+      ${ups.map((u) => `<div class="st-li"><div><b>${esc(u.from_plan ? u.from_plan + ' → ' : '')}${esc(u.plan)}</b> ${chipFor(u)}<small>${u.pay_by ? 'Pay by ' + esc(dY(u.pay_by)) : 'No deadline'}${u.amount_ngn != null ? ' · ' + esc(naira(u.amount_ngn)) + ' paid' : ''}${u.note ? ' · ' + esc(u.note) : ''}</small></div>
+        ${u.status !== 'revoked' ? `<div class="st-upg-acts"><button class="st-btn st-ghost" data-act="date" data-id="${esc(u.id)}" data-pay="${u.pay_by ? esc(lagosYmd(u.pay_by)) : ''}">Change date</button><button class="st-btn st-danger" data-act="revoke" data-id="${esc(u.id)}">Revoke</button></div>` : ''}</div>`).join('')}
+      ${higher.length ? `<form id="stUpgForm" class="st-other-form">
+        <label>Upgrade to<select id="stUpgPlan" required>${higher.map((p) => `<option value="${p.v}">${p.l}</option>`).join('')}</select></label>
+        <label>Amount paid (₦, optional)<input id="stUpgAmt" type="number" min="0" step="100" inputmode="numeric" placeholder="e.g. 5000" /></label>
+        <label>Access until (payment date)<input id="stUpgDate" type="date" min="${tomorrow}" /></label>
+        <label class="st-check"><input id="stUpgNever" type="checkbox" /> No deadline (stays until I revoke it)</label>
+        <label style="flex-basis:100%">Note (optional)<input id="stUpgNote" maxlength="200" placeholder="e.g. paid half by transfer, balance due" /></label>
+        <button class="st-btn" type="submit">Upgrade student</button>
+      </form>
+      <p class="st-muted small">When the date passes, the upgrade is switched off automatically and ${esc(s.name || 'the student')} goes back to ${esc(s.plan || 'their paid plan')}. Their original payment is never touched.</p>`
+      : '<p class="st-muted small">This student is already on the highest plan.</p>'}`;
+    const never = document.getElementById('stUpgNever') as HTMLInputElement | null;
+    const date = document.getElementById('stUpgDate') as HTMLInputElement | null;
+    never?.addEventListener('change', () => { if (date) { date.disabled = never.checked; if (never.checked) date.value = ''; } });
+    document.getElementById('stUpgForm')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const plan = (document.getElementById('stUpgPlan') as HTMLSelectElement).value;
+      const ymd = date?.value || '';
+      if (!never?.checked && !ymd) { alert('Pick the payment date, or tick "No deadline".'); return; }
+      const amt = (document.getElementById('stUpgAmt') as HTMLInputElement).value.trim();
+      const label = PLAN_CHOICES.find((p) => p.v === plan)!.l;
+      if (!confirm(`Upgrade ${s.name || s.email} to ${label}${never?.checked ? ' with no deadline' : ' until ' + ymd}?`)) return;
+      const btn = (e.target as HTMLFormElement).querySelector<HTMLButtonElement>('button[type="submit"]')!; btn.disabled = true;
+      const { error: err } = await db.rpc('admin_upgrade_student', {
+        p_email: s.email, p_plan: plan, p_pay_by: never?.checked ? null : endOfDayLagos(ymd),
+        p_amount_ngn: amt ? Math.round(Number(amt)) : null, p_note: (document.getElementById('stUpgNote') as HTMLInputElement).value.trim() || null });
+      if (err) { alert(err.message); btn.disabled = false; return; }
+      await reopenStudent(key);
+    });
+    box.querySelectorAll<HTMLButtonElement>('button[data-act]').forEach((b) => b.addEventListener('click', async () => {
+      if (b.dataset.act === 'revoke') {
+        if (!confirm('Revoke this upgrade now? The student goes back to their paid plan immediately.')) return;
+        const { error: err } = await db.rpc('admin_revoke_upgrade', { p_entitlement: b.dataset.id, p_reason: null });
+        if (err) { alert(err.message); return; }
+      } else {
+        const v = prompt('New payment date (YYYY-MM-DD), or type "never" for no deadline:', b.dataset.pay || '');
+        if (v == null) return;
+        const t = v.trim().toLowerCase();
+        if (t !== 'never' && !/^\d{4}-\d{2}-\d{2}$/.test(t)) { alert('Use the format YYYY-MM-DD, for example 2026-12-31.'); return; }
+        const { error: err } = await db.rpc('admin_set_upgrade_deadline', { p_entitlement: b.dataset.id, p_pay_by: t === 'never' ? null : endOfDayLagos(t) });
+        if (err) { alert(err.message); return; }
+      }
+      await reopenStudent(key);
+    }));
+  }
+
   async function openStudent(s: Student) {
     const a = s.attendance;
     const link = wa(s.phone);
@@ -762,6 +854,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <h3>${esc(s.name || s.email || 'Student')}</h3>
       <p class="st-muted small">${esc([s.plan, s.grant_type === 'scholarship' ? 'Scholarship' : s.grant_type === 'purchase' ? 'Purchase' : '', s.email, s.phone].filter(Boolean).join(' · '))}${subLabel(s) ? '<br>' + esc(subLabel(s)) : ''}</p>
       <div class="st-contact">${link ? `<a class="st-btn" href="${link}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${s.email ? `<a class="st-btn st-ghost" href="mailto:${esc(s.email)}">Email</a>` : ''}</div>
+      ${data?.role === 'admin' ? '<div id="stUpgrade" class="st-upg"><p class="st-muted small">Loading upgrades…</p></div>' : ''}
       <div class="st-dlg-stats">
         <div><b>${a.rate != null ? a.rate + '%' : '—'}</b><span>Attendance</span></div>
         <div><b>${a.attended}/${a.held}</b><span>Classes attended</span></div>
@@ -777,6 +870,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       <form id="stRevForm" class="st-revform"><textarea id="stRevBody" placeholder="Write a review: strengths, what to fix, next steps…" required maxlength="2000"></textarea><button class="st-btn" type="submit">Save review</button></form>
       <div id="stRevs"><p class="st-muted">Loading reviews…</p></div>` : `<p class="st-muted">This student has paid but has not created a TECHMED account with ${esc(s.email || 'their payment email')} yet, so there is no attendance or practice to show. Ask them to sign up with that exact email and confirm it. Class check-in and their plan then work automatically.</p>`}`;
     ($('stDlg') as HTMLDialogElement).showModal();
+    if (data?.role === 'admin') renderUpgrade(s);
     if (!s.user_id) return;
     const drawRevs = (list: { body: string; at: string; by: string | null }[]) => {
       $('stRevs').innerHTML = list.map((r) => `<div class="st-rev">${esc(r.body)}<small>${esc(r.by || 'Staff')} · ${dt(r.at)}</small></div>`).join('') || '<p class="st-muted">No reviews yet.</p>';
