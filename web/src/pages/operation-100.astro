@@ -12,14 +12,14 @@ const TIERS = [
 ];
 const naira = (n: number) => `₦${n.toLocaleString('en-NG')}`;
 const RULES = [
-  ['100 questions every day', 'From Day 1 (Saturday 5 December 2026) to Day 100 (Sunday 14 March 2027) your set opens at 6:00 am. It counts when you answer every question and submit by 11:59 pm.'],
-  ['Two misses a week, at most', 'A set not finished on its own day is a miss, even if you catch up later. The 3rd miss in a week (Monday to Sunday) removes you automatically.'],
-  ['Catch up by Sunday night', 'Missed sets stay open until Sunday 11:59 pm of that week. With missed days, Sunday can mean 200 to 300 questions.'],
-  ['Removal is automatic, without warning', 'Break the rules and KAIRO removes you from the race. Nobody sends a warning first.'],
-  ['Honest attempts', 'Sets finished unusually fast are flagged for the founder to review. A pattern of rushed sets can be voided.'],
+  ['100 questions every day', 'From Day 1 (Saturday 5 December 2026) to Day 100 (Sunday 14 March 2027) your set opens at 6:00 am. Each set has a 60-minute clock that starts when you tap Start. It counts when you answer at least 70 of the 100 questions and submit by 11:59 pm. Blanks score as wrong, so try every question.'],
+  ['Two misses a week, at most', 'A day with no finished set is a miss. Catch that set up later in the same week and the miss is cleared. A 3rd open miss in one week (Monday to Sunday) breaks this rule.'],
+  ['Catch up by Sunday night', 'Missed sets wait under "Catch up" until Sunday 11:59 pm of that week. Joined part-way through a week? That week\'s sets wait until the following Sunday. Clear them early: Sunday can otherwise mean 200 to 300 questions.'],
+  ['A warning first, then removal', 'In your first 7 days in the race (and for everyone until Sunday 20 December), breaking a rule gives you a warning in the app instead of removing you. After that, KAIRO removes you automatically.'],
+  ['Honest attempts', 'Sets finished unusually fast are flagged for review. Leaving the KAIRO screen during a set is recorded, and after 3 times the set is submitted as it is. Rushed or copied sets can be voided.'],
   ['Three excuses at most', 'Illness, a school exam or a family emergency? Send an excuse on the day or the day after. The founder approves it. If the rules removed you for that day, an approved excuse puts you back in. A 4th request withdraws you.'],
   ['If KAIRO goes down', 'Everyone is excused for that day and nobody has to make it up. Your own power or data problems use your 2 weekly misses.'],
-  ['Joining late', 'Registration stays open until 10:00 pm on Day 100 (Sunday 14 March 2027). You start on the current day; joining after 10:00 pm starts your race the next day. Earlier days do not count.'],
+  ['Joining late', 'Registration stays open until 10:00 pm on Day 100 (Sunday 14 March 2027). Join before 6:00 pm and your race starts that day; join from 6:00 pm and it starts the next morning. Earlier days do not count.'],
   ['What removal means', 'Your daily sets stop and you leave the leaderboard, the Operation 100 groups, finisher recognition and prizes. Your past results stay.'],
   ['Re-entry and refunds', 'If you are removed, you can come back for ₦1,000 per subject, starting from the current day. No refunds.'],
   ['TECHMED classes are separate', 'Leaving Operation 100 never affects your TECHMED class access.'],
@@ -31,7 +31,7 @@ const FAQ = [
   { q: 'Which subjects are available?', a: 'Use of English, Mathematics, Physics, Chemistry and Biology.' },
   { q: 'Where are the questions from?', a: 'JAMB past questions, set in your TECHMED class topic order, then mixed exam-mode sets from Day 71. If you ever run out of new questions in a subject, KAIRO brings back the ones you got wrong as Review questions.' },
   { q: 'Are there mock exams?', a: 'Yes. A full UTME-format mock on 12 December, 9 January, 13 February, 6 March and 13 March replaces that day\'s set.' },
-  { q: 'What happens if I miss a day?', a: 'You can miss up to 2 days a week, but you must catch up those sets by Sunday 11:59 pm. A 3rd miss in a week, or an unfinished set on Sunday night, removes you automatically. You can re-enter for ₦1,000 per subject.' },
+  { q: 'What happens if I miss a day?', a: 'You can miss up to 2 days a week, but you must catch up those sets by Sunday 11:59 pm. Catching up clears the miss. A 3rd open miss in a week, or an unfinished set on Sunday night, breaks the rules: in your first 7 days that is a warning, after that it removes you. You can re-enter for ₦1,000 per subject.' },
   { q: 'Can I join after it starts?', a: 'Yes. Registration stays open until 10:00 pm on Day 100 (Sunday 14 March 2027). You start from the current day; earlier days do not count.' },
   { q: 'Can I add a subject later?', a: 'Yes, from inside Operation 100 on KAIRO, for ₦1,000 per subject (₦1,500 if you are not a TECHMED paid class student). You move up a tier from the next day.' },
 ];
